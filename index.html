@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>   -  </title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        /*       */
+        body { 
+            font-family: 'Arial', sans-serif; 
+            background: #000; 
+            margin: 0; 
+            padding: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /*   */
+        .fireworks {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: move 3s linear infinite;
+        }
+        @keyframes move {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-100px); opacity: 0; }
+        }
+
+        /*   */
+        #badhaiCard {
+            width: 100%;
+            max-width: 450px;
+            min-height: 450px;
+            border-radius: 20px;
+            display: none; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.6);
+            background-size: cover;
+            background-position: center;
+            border: 6px solid #ffd700;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        #cardTitle { font-size: 2.5rem; color: #ffd700; text-shadow: 3px 3px 10px #000; margin: 5px; }
+        #previewPhoto { width: 140px; height: 140px; border-radius: 50%; border: 4px solid white; object-fit: cover; margin: 15px 0; display: none; box-shadow: 0 0 15px white; }
+        #cardMessage { font-size: 1.5rem; font-weight: bold; text-shadow: 2px 2px 8px #000; line-height: 1.4; }
+        .from-tag { font-size: 1.2rem; background: rgba(255, 215, 0, 0.9); color: #000; padding: 6px 20px; border-radius: 30px; font-weight: bold; margin-top: 15px; }
+
+        /*   */
+        .btn-group { display: none; flex-direction: column; gap: 12px; width: 100%; max-width: 400px; margin-bottom: 30px; }
+        .btn { padding: 15px; border-radius: 12px; font-weight: bold; font-size: 18px; cursor: pointer; text-align: center; border: none; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+        .btn-wa { background: #25D366; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); }
+        .btn-dl { background: #3498db; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4); }
+
+        /*   */
+        .form-area {
+            background: #fff;
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+            color: #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 { font-size: 1.6rem; color: #d81b60; text-align: center; margin-bottom: 20px; }
+        label { font-weight: bold; display: block; margin-top: 15px; color: #555; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #ddd; border-radius: 10px; box-sizing: border-box; font-size: 16px; }
+        .create-btn { background: #d81b60; color: white; width: 100%; border: none; padding: 16px; border-radius: 10px; font-weight: bold; font-size: 18px; cursor: pointer; margin-top: 20px; }
+
+        .footer { margin: 20px; font-size: 14px; color: #777; }
+        .make-own { color: #ffd700; text-decoration: underline; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="fireworks"></div>
+
+    <!-- 1.   ( ) -->
+    <div id="badhaiCard">
+        <h2 id="cardTitle"> </h2>
+        <img id="previewPhoto" src="" alt="Photo">
+        <p id="cardMessage"></p>
+        <div class="from-tag">: <span id="senderName"></span></div>
+    </div>
+
+    <!--   -->
+    <div class="btn-group" id="btnGroup">
+        <button class="btn btn-wa" onclick="shareOnWhatsApp()">     </button>
+        <button class="btn btn-dl" onclick="downloadCard()">   ( ) </button>
+    </div>
+
+    <!-- 2.  ( ) -->
+    <div class="form-area" id="formArea">
+        <h1>   </h1>
+        
+        <label>  (  ):</label>
+        <input type="text" id="userInput" placeholder="  ">
+        
+        <label>   (  ):</label>
+        <input type="text" id="friendInput" placeholder="   ">
+
+        <label>    (   ):</label>
+        <input type="file" id="imageInput" accept="image/*" onchange="previewImage(event)">
+        
+        <label> :</label>
+        <select id="occasionSelect">
+            <option value="shadi">  (Fireworks Special)</option>
+            <option value="bday"> (Birthday)</option>
+            <option value="anni"> (Anniversary)</option>
+            <option value="job">  (Job)</option>
+            <option value="success"> (Success)</option>
+        </select>
+        
+        <button class="create-btn" onclick="buildCard()">  </button>
+    </div>
+
+    <div class="footer" id="footerText">  </div>
+
+    <script>
+        const contentData = {
+            'shadi': { img: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600', msg: '  - !      ', title: ' ' },
+            'bday': { img: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=600', msg: '   !    ', title: ' ' },
+            'anni': { img: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=600', msg: '  !     ', title: ' ' },
+            'job': { img: 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=600', msg: '    !      ', title: '  ' },
+            'success': { img: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=600', msg: '      !  ', title: ' ' }
+        };
+
+        //  
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const img = document.getElementById('previewPhoto');
+                img.src = reader.result;
+                img.style.display = "block";
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        //  
+        function buildCard() {
+            const from = document.getElementById('userInput').value;
+            const to = document.getElementById('friendInput').value;
+            const occ = document.getElementById('occasionSelect').value;
+
+            if(!from || !to) { alert("  !"); return; }
+
+            showCard(from, to, occ);
+            document.getElementById('btnGroup').style.display = "flex";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showCard(from, to, occ) {
+            const card = document.getElementById('badhaiCard');
+            const data = contentData[occ];
+
+            document.getElementById('cardTitle').innerText = data.title;
+            document.getElementById('cardMessage').innerText = " " + to + ", " + data.msg;
+            document.getElementById('senderName').innerText = from;
+            
+            card.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('${data.img}')`;
+            card.style.display = "flex";
+        }
+
+        //  
+        function downloadCard() {
+            const card = document.getElementById('badhaiCard');
+            html2canvas(card, { useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Mera_Badhai_Card.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+
+        // **   **
+        function shareOnWhatsApp() {
+            const from = document.getElementById('userInput').value || "";
+            const to = document.getElementById('friendInput').value || "";
+            const occ = document.getElementById('occasionSelect').value;
+
+            //     
+            const currentUrl = window.location.href.split('?')[0];
+
+            //     
+            const shareLink = `${currentUrl}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&occ=${occ}`;
+
+            const message = `* !* %0A%0A *${to}*,              :%0A%0A${shareLink}`;
+            
+            window.open(`https://wa.me/?text=${message}`, '_blank');
+        }
+
+        //    
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('from')) {
+                showCard(urlParams.get('from'), urlParams.get('to'), urlParams.get('occ'));
+                document.getElementById('footerText').innerHTML = '<span class="make-own" onclick="location.href=location.pathname">         </span>';
+            }
+        };
+    </script>
+</body>
+</html>
+<script>
+  atOptions = {
+    'key' : '5ef61b9ce5db99a105f2eab3538cf716',
+    'format' : 'iframe',
+    'height' : 60,
+    'width' : 468,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/5ef61b9ce5db99a105f2eab3538cf716/invoke.js"></script>
